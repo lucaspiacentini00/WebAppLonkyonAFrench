@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description"
+    content="Carspotting PWA – Registro de avistamientos de vehículos para Afrenchcarspotter y Lonkyon" />
+  <title>🏎️ Carspotting</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-porsche-512.jpg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Supabase JS (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <link rel="stylesheet" href="style.css?v=2.5" />
+</head>
+
+<body class="bg-[#09090f] text-slate-100 font-sans min-h-screen antialiased overflow-x-hidden">
+
+  <!-- CONTENEDOR PRINCIPAL DE LA APP (Oculto con hidden hasta que metas la clave) -->
+  <div id="app-container" class="hidden">
+
+    <!-- BACKGROUND DECORATION -->
+    <div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
+      <div class="glow-red"></div>
+      <div class="glow-orange"></div>
+      <div class="grid-bg absolute inset-0"></div>
+      <div class="stripe absolute top-1/3 left-0 right-0"></div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md">
+      <div class="glass-card rounded-2xl p-8 mx-5 max-w-xs w-full text-center shadow-2xl">
+        <div class="flex flex-col items-center mb-7">
+          <div class="app-icon mb-4">
+            <span class="text-3xl">🏎️</span>
+          </div>
+          <h1 class="text-2xl font-black text-white tracking-tight">Carspotting</h1>
+          <p class="text-slate-400 text-sm mt-1">Quién soy?</p>
+        </div>
+        <div class="space-y-3">
+          <button id="btn-profile-french" onclick="selectProfile('Afrenchcarspotter')"
+            class="profile-btn w-full py-4 px-5 rounded-xl font-semibold text-white flex items-center gap-3">
+            <span class="text-2xl">🇫🇷</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Afrenchcarspotter</div>
+              <div class="text-xs text-slate-400 font-normal">Perfil A</div>
+            </div>
+          </button>
+          <button id="btn-profile-lonkyon" onclick="selectProfile('Lonkyon')"
+            class="profile-btn w-full py-4 px-5 rounded-xl font-semibold text-white flex items-center gap-3">
+            <span class="text-2xl">🎯</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">Lonkyon</div>
+              <div class="text-xs text-slate-400 font-normal">Perfil B</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP SHELL -->
+    <div id="app" style="display:none;" class="flex-col min-h-screen relative z-10">
+
+      <!-- HEADER -->
+      <header class="sticky top-0 z-40 glass-header">
+        <div class="flex items-center justify-between px-4 py-3 max-w-3xl mx-auto">
+          <div class="flex items-center gap-3">
+            <div class="app-icon-sm">
+              <span class="text-lg">🏎️</span>
+            </div>
+            <div>
+              <h1 class="text-base font-black text-white leading-none tracking-tight">Carspotting</h1>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <div class="w-1.5 h-1.5 rounded-full bg-green-400 pulse-dot"></div>
+                <span class="text-xs text-slate-500">
+                  <span id="countNum">—</span> spots
+                </span>
+              </div>
+            </div>
+          </div>
+          <button id="profileBadge" onclick="openProfileModal()"
+            class="glass-pill flex items-center gap-2 px-3 py-1.5 rounded-full">
+            <span id="profileEmoji" class="text-base">🏎️</span>
+            <span id="profileName" class="text-xs font-semibold text-slate-200 max-w-28 truncate"></span>
+            <span class="text-slate-500 text-xs">▾</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB NAV -->
+      <nav class="sticky top-[61px] z-30 glass-header border-t border-white/5">
+        <div class="flex max-w-4xl mx-auto overflow-x-auto scrollbar-hide px-2">
+          <button onclick="switchTab('table')" id="tab-table"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            📋 Spots
+          </button>
+          <button onclick="switchTab('new')" id="tab-new"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            ➕ Nuevo
+          </button>
+          <button onclick="switchTab('chat')" id="tab-chat"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            💬 Chat
+          </button>
+          <button onclick="switchTab('notes')" id="tab-notes"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            📝 Notas
+          </button>
+          <button onclick="switchTab('sql')" id="tab-sql"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            💻 SQL
+          </button>
+        </div>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 max-w-[1700px] w-full mx-auto px-3 py-4 pb-10">
+
+        <!-- TAB 1: TABLE EDITOR -->
+        <div id="view-table" class="tab-view">
+          <div class="mb-4 space-y-2">
+            <div class="relative">
+              <span
+                class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none text-sm">🔍</span>
+              <input type="search" id="searchInput" placeholder="Buscar marca, modelo, matrícula, spotter…"
+                class="input-field w-full pl-10 pr-4 py-3 rounded-xl text-sm" oninput="filterTable()"
+                autocomplete="off" />
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              <select id="filterSpotter" class="input-field rounded-lg px-3 py-2 text-xs flex-shrink-0"
+                onchange="filterTable()">
+                <option value="">👤 Todos</option>
+                <option value="Afrenchcarspotter">🇫🇷 Afrenchcarspotter</option>
+                <option value="Lonkyon">🎯 Lonkyon</option>
+              </select>
+              <select id="filterRareza" class="input-field rounded-lg px-3 py-2 text-xs flex-shrink-0"
+                onchange="filterTable()">
+                <option value="">⭐ Rareza (Todas)</option>
+                <option value="9">⭐ ≥ 9.0 (Top)</option>
+                <option value="8">⭐ ≥ 8.0</option>
+                <option value="7">⭐ ≥ 7.0</option>
+                <option value="6">⭐ ≥ 6.0</option>
+                <option value="5">⭐ ≥ 5.0</option>
+                <option value="low">⭐ &lt; 5.0</option>
+              </select>
+              <select id="filterSubido" class="input-field rounded-lg px-3 py-2 text-xs flex-shrink-0"
+                onchange="filterTable()">
+                <option value="">📸 Subido (Todos)</option>
+                <option value="stories">📸 Stories</option>
+                <option value="post">🖼️ Post</option>
+                <option value="subido_any">✅ Subido</option>
+                <option value="pendiente">⏳ Pendiente</option>
+              </select>
+              <button onclick="resetFilters()" class="btn-ghost rounded-lg px-3 py-2 text-xs flex-shrink-0">✕</button>
+              <button onclick="loadTableData()" class="btn-ghost rounded-lg px-3 py-2 text-xs flex-shrink-0">🔄</button>
+            </div>
+          </div>
+
+          <div id="tableLoading" class="flex flex-col items-center justify-center py-20 text-slate-500">
+            <div class="spinner mb-4"></div>
+            <p class="text-sm font-medium">Cargando spots…</p>
+          </div>
+          <div id="tableEmpty" class="hidden flex flex-col items-center justify-center py-20 text-slate-600">
+            <div class="text-5xl mb-3 opacity-40">🏎️</div>
+            <p class="text-sm font-semibold">Sin resultados</p>
+            <p class="text-xs mt-1">Ajusta los filtros o registra el primer spot</p>
+          </div>
+          <div id="tableContainer" class="hidden">
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm" id="spotsTable">
+                  <thead>
+                    <tr class="border-b border-white/10 bg-white/[0.03]">
+                      <th class="th-cell">ID</th>
+                      <th class="th-cell">Marca</th>
+                      <th class="th-cell">Modelo</th>
+                      <th class="th-cell">Versión</th>
+                      <th class="th-cell">Generación</th>
+                      <th class="th-cell">Ed. Limitada</th>
+                      <th class="th-cell">Motor</th>
+                      <th class="th-cell">Color</th>
+                      <th class="th-cell">Ubicación</th>
+                      <th class="th-cell">Parking</th>
+                      <th class="th-cell">Matrícula</th>
+                      <th class="th-cell">Fecha</th>
+                      <th class="th-cell">Rareza</th>
+                      <th class="th-cell">Subido</th>
+                      <th class="th-cell">Comentario</th>
+                      <th class="th-cell">Dudas</th>
+                      <th class="th-cell">Momento Subido</th>
+                      <th class="th-cell">Spotter</th>
+                      <th class="th-cell text-center">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spotsTableBody" class="divide-y divide-white/[0.04]"></tbody>
+                </table>
+              </div>
+            </div>
+            <p id="tableFooter" class="text-center text-xs text-slate-600 mt-3 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- TAB 2: NUEVO SPOT -->
+        <div id="view-new" class="tab-view hidden max-w-2xl mx-auto">
+          <div class="glass-card rounded-2xl p-4 mb-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-red-600/20 flex items-center justify-center text-lg flex-shrink-0">➕
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-sm">Nuevo Spot</h2>
+              <p class="text-xs text-slate-500">Registrando como&nbsp;<span id="spotterLabel"
+                  class="text-red-400 font-bold"></span></p>
+            </div>
+          </div>
+
+          <div id="newSpotAlert" class="hidden mb-4 rounded-xl p-4 text-sm font-medium leading-snug"></div>
+
+          <form id="newSpotForm" class="space-y-3" onsubmit="submitNewSpot(event)" novalidate>
+            <div class="glass-card rounded-2xl p-4">
+              <p class="section-label mb-3">Datos Principales</p>
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="field-label" for="f-marca">Marca *</label>
+                  <input id="f-marca" type="text" name="marca" required
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Porsche"
+                    autocomplete="off" />
+                </div>
+                <div>
+                  <label class="field-label" for="f-modelo">Modelo *</label>
+                  <input id="f-modelo" type="text" name="modelo" required
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="911" autocomplete="off" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="field-label" for="f-version">Versión</label>
+                  <input id="f-version" type="text" name="version"
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Turbo" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="field-label" for="f-gen">Generación</label>
+                  <input id="f-gen" type="text" name="generacion"
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="991.2" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <p class="section-label mb-3">Ubicación</p>
+              <div class="mb-3">
+                <label class="field-label" for="f-donde">Dónde *</label>
+                <input id="f-donde" type="text" name="donde" required
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Sdc" autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="f-parking">Parking / Calle</label>
+                <input id="f-parking" type="text" name="parking"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Praza GZ" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <p class="section-label mb-3">Detalles del Vehículo</p>
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="field-label" for="f-color">Color *</label>
+                  <input id="f-color" type="text" name="color" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                    placeholder="Rosso Corsa" autocomplete="off" />
+                </div>
+                <div>
+                  <label class="field-label" for="f-motor">Motor</label>
+                  <input id="f-motor" type="text" name="motor" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                    placeholder="V8" autocomplete="off" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="f-matricula">Matrícula</label>
+                <input id="f-matricula" type="text" name="matricula"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm font-mono tracking-widest uppercase"
+                  placeholder="8551MPK" oninput="this.value = this.value.toUpperCase()" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <p class="section-label mb-3">Clasificación</p>
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="field-label" for="f-fecha">Fecha *</label>
+                  <input id="f-fecha" type="date" name="fecha" required
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="field-label" for="f-rareza">Rareza (1.0 – 10.0)</label>
+                  <input id="f-rareza" type="number" step="0.1" min="1" max="10" name="rareza"
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Ej: 7.5" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="field-label" for="f-subido">Subido</label>
+                  <select id="f-subido" name="subido" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+                    <option value="">No / Pendiente</option>
+                    <option value="stories">📸 Stories</option>
+                    <option value="post">🖼️ Post</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="f-edLimitada">Ed. Limitada</label>
+                  <input id="f-edLimitada" type="text" name="edicion_limitada"
+                    class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Ej: Edition 25 Years..."
+                    autocomplete="off" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-4 pt-1">
+                <label class="checkbox-label">
+                  <input type="checkbox" name="dudas_o_falso" id="f-dudas" class="checkbox-field" />
+                  <span class="field-label mb-0">❓ Dudas o Falso</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4">
+              <label class="field-label" for="f-comentario">Comentario</label>
+              <textarea id="f-comentario" name="comentario" rows="3"
+                class="input-field w-full rounded-lg px-3 py-2.5 text-sm resize-none mt-1"
+                placeholder="Notas adicionales: 1 of 250 o el pre-Facelift de 367cv, no 500CV, etc"></textarea>
+            </div>
+
+            <input type="hidden" name="spotter" id="spotterInput" />
+
+            <button type="submit" id="submitSpotBtn"
+              class="btn-primary w-full py-4 rounded-2xl font-black text-base tracking-wide">
+              🏁 Registrar Spot
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 3: CHAT -->
+        <div id="view-chat" class="tab-view hidden max-w-2xl mx-auto flex flex-col min-h-[580px]">
+          <!-- Chat header card -->
+          <div class="glass-card rounded-2xl p-4 mb-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-lg flex-shrink-0 shadow-md shadow-red-600/30">
+                💬
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-bold text-white text-sm">Chat Carspotting</h2>
+                  <span
+                    class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Realtime
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400">Sincronizado en tiempo real con Supabase · <span
+                    class="text-blue-300 font-semibold">Afrenchcarspotter 🇫🇷</span> y <span
+                    class="text-purple-300 font-semibold">Lonkyon 🎯</span></p>
+              </div>
+            </div>
+            <button onclick="clearChatHistory()"
+              class="btn-ghost rounded-lg px-2.5 py-1.5 text-xs text-rose-300 hover:text-rose-200 border-rose-500/20 hover:bg-rose-500/10 flex items-center gap-1 transition-all"
+              title="Eliminar todos los mensajes en Supabase">
+              🗑️ <span class="hidden sm:inline">Vaciar Chat</span>
+            </button>
+          </div>
+
+          <!-- Chat messages container -->
+          <div id="chatMessages"
+            class="glass-card rounded-2xl p-4 flex-1 overflow-y-auto space-y-3 mb-3 border border-white/10 min-h-[380px] max-h-[55vh]">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Chat input bar -->
+          <form id="chatForm" onsubmit="sendChatMessage(event)"
+            class="glass-card rounded-2xl p-2.5 flex items-center gap-2 border border-white/10">
+            <input id="chatInput" type="text" class="input-field flex-1 py-3 px-4 text-sm rounded-xl outline-none"
+              placeholder="Escribe un mensaje... (Enter para enviar)" autocomplete="off" />
+            <button type="submit" id="chatSendBtn"
+              class="btn-primary px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-1.5 flex-shrink-0">
+              <span>Enviar</span>
+              <span>➤</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 4: NOTAS -->
+        <div id="view-notes" class="tab-view hidden max-w-3xl mx-auto">
+          <!-- Notes header card -->
+          <div class="glass-card rounded-2xl p-4 mb-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-lg flex-shrink-0 text-amber-300 shadow-md shadow-amber-500/10">
+                📝
+              </div>
+              <div>
+                <h2 class="font-bold text-white text-sm">Bloc de Notas</h2>
+                <p class="text-xs text-slate-400">Anotaciones compartidas sincronizadas con Supabase</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="notesStatus"
+                class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium flex items-center gap-1">
+                ✓ <span>Sincronizado</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Action tools -->
+          <div class="flex items-center justify-between mb-2 px-1 text-xs text-slate-400">
+            <div id="notesStats" class="font-mono text-[11px] text-slate-400">
+              0 caracteres · 0 palabras
+            </div>
+            <div class="flex gap-2">
+              <button onclick="saveNoteToSupabaseManual()"
+                class="btn-primary rounded-lg px-3 py-1 text-xs font-bold flex items-center gap-1 shadow-sm">
+                💾 Guardar
+              </button>
+              <button onclick="copyNotesToClipboard()"
+                class="btn-ghost rounded-lg px-2.5 py-1 text-xs text-slate-300 hover:text-white flex items-center gap-1">
+                📋 Copiar
+              </button>
+              <button onclick="clearNotes()"
+                class="btn-ghost rounded-lg px-2.5 py-1 text-xs text-slate-400 hover:text-red-400 flex items-center gap-1">
+                ✕ Limpiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Textarea -->
+          <div class="glass-card rounded-2xl overflow-hidden mb-4 border border-white/10">
+            <textarea id="notesArea" rows="18"
+              class="input-field w-full p-4 text-sm font-mono leading-relaxed resize-y min-h-[460px] outline-none"
+              placeholder="Escribe aquí borradores, matrículas para revisar más tarde, coches pendientes o anotaciones compartidas... Se sincroniza automáticamente con Supabase al escribir."
+              oninput="handleNotesInput()"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 5: SQL EDITOR -->
+        <div id="view-sql" class="tab-view hidden max-w-4xl mx-auto">
+          <div class="glass-card rounded-2xl p-4 mb-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-600/20 flex items-center justify-center text-lg flex-shrink-0">💻
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-sm">SQL Console</h2>
+              <p class="text-xs text-slate-500">Queries directas vía RPC · Ctrl+Enter para ejecutar</p>
+            </div>
+          </div>
+
+          <div class="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            <button
+              onclick="setSQLQuery('SELECT marca, modelo, matricula, donde, fecha, spotter FROM carspotting ORDER BY created_at DESC LIMIT 20;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">📋 Últimos 20</button>
+            <button
+              onclick="setSQLQuery('SELECT marca, modelo, COUNT(*) as total FROM carspotting GROUP BY marca, modelo ORDER BY total DESC LIMIT 20;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">📊 Por modelo</button>
+            <button
+              onclick="setSQLQuery('SELECT spotter, COUNT(*) as total FROM carspotting GROUP BY spotter ORDER BY total DESC;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">👤 Por spotter</button>
+            <button
+              onclick="setSQLQuery('SELECT * FROM carspotting WHERE rareza >= 4 ORDER BY rareza DESC, created_at DESC;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">⭐ Alta rareza</button>
+            <button
+              onclick="setSQLQuery('SELECT * FROM carspotting WHERE dudas_o_falso = true ORDER BY created_at DESC;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">❓ Con dudas</button>
+            <button
+              onclick="setSQLQuery('SELECT marca, COUNT(*) as n FROM carspotting GROUP BY marca ORDER BY n DESC LIMIT 10;')"
+              class="btn-ghost rounded-lg px-3 py-1.5 text-xs whitespace-nowrap">🏷️ Top marcas</button>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden mb-3">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-white/[0.03]">
+              <div class="flex items-center gap-2">
+                <div class="flex gap-1.5">
+                  <div class="w-2.5 h-2.5 rounded-full bg-red-500/60"></div>
+                  <div class="w-2.5 h-2.5 rounded-full bg-yellow-500/60"></div>
+                  <div class="w-2.5 h-2.5 rounded-full bg-green-500/60"></div>
+                </div>
+                <span class="text-xs font-mono text-slate-600 ml-1">query.sql</span>
+              </div>
+              <button onclick="clearSQL()" class="text-xs text-slate-600 hover:text-slate-300 transition-colors">✕
+                Limpiar</button>
+            </div>
+            <textarea id="sqlInput" rows="7"
+              class="w-full bg-transparent font-mono text-sm text-green-400 p-4 resize-none outline-none placeholder-slate-700 leading-relaxed"
+              placeholder="SELECT * FROM carspotting LIMIT 10;&#10;&#10;-- Ctrl + Enter para ejecutar"
+              spellcheck="false"></textarea>
+          </div>
+
+          <button onclick="executeSQL()" id="executeSQLBtn"
+            class="btn-primary w-full py-3.5 rounded-2xl font-bold mb-4">
+            ▶ Ejecutar Query
+          </button>
+
+          <div id="sqlAlert" class="hidden mb-4 rounded-xl p-4 text-sm font-medium"></div>
+          <div id="sqlSuccessMsg" class="hidden glass-card rounded-2xl p-6 text-center mb-4">
+            <div class="text-4xl mb-2">✅</div>
+            <p id="sqlSuccessText" class="text-sm text-slate-300 font-medium"></p>
+          </div>
+          <div id="sqlResults" class="hidden">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Resultados</span>
+              <span id="sqlResultCount" class="text-xs text-red-400 font-bold"></span>
+            </div>
+            <div class="glass-card rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table id="sqlResultTable" class="w-full text-xs">
+                  <thead id="sqlResultHead" class="border-b border-white/10 bg-white/[0.03]"></thead>
+                  <tbody id="sqlResultBody" class="divide-y divide-white/[0.04] font-mono"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- EDIT MODAL (bottom sheet) -->
+    <div id="editModal" style="display:none;"
+      class="fixed inset-0 z-50 items-end justify-center bg-black/80 backdrop-blur-md">
+      <div class="glass-card rounded-t-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="flex justify-center pt-3 pb-1">
+          <div class="w-10 h-1 rounded-full bg-white/20"></div>
+        </div>
+        <div
+          class="sticky top-0 glass-header flex items-center justify-between px-5 py-4 border-b border-white/10 z-10">
+          <h3 class="font-black text-white text-base">✏️ Editar Spot</h3>
+          <button onclick="closeEditModal()"
+            class="text-slate-400 hover:text-white transition-colors text-xl w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10">✕</button>
+        </div>
+        <div class="p-5">
+          <div id="editAlertModal" class="hidden mb-4 rounded-xl p-3 text-sm font-medium"></div>
+          <form id="editForm" onsubmit="submitEdit(event)" class="space-y-3" novalidate>
+            <input type="hidden" name="id" id="editId" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="e-marca">Marca</label>
+                <input id="e-marca" type="text" name="marca" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                  autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="e-modelo">Modelo</label>
+                <input id="e-modelo" type="text" name="modelo" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                  autocomplete="off" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="e-version">Versión</label>
+                <input id="e-version" type="text" name="version"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="e-gen">Generación</label>
+                <input id="e-gen" type="text" name="generacion"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" autocomplete="off" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="e-donde">Dónde</label>
+              <input id="e-donde" type="text" name="donde" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                autocomplete="off" />
+            </div>
+            <div>
+              <label class="field-label" for="e-parking">Parking / Calle</label>
+              <input id="e-parking" type="text" name="parking" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                autocomplete="off" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="e-color">Color</label>
+                <input id="e-color" type="text" name="color" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                  autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="e-motor">Motor</label>
+                <input id="e-motor" type="text" name="motor" class="input-field w-full rounded-lg px-3 py-2.5 text-sm"
+                  autocomplete="off" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="e-matricula">Matrícula</label>
+              <input id="e-matricula" type="text" name="matricula"
+                class="input-field w-full rounded-lg px-3 py-2.5 text-sm font-mono tracking-widest uppercase"
+                oninput="this.value = this.value.toUpperCase()" autocomplete="off" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="e-fecha">Fecha</label>
+                <input id="e-fecha" type="date" name="fecha"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="field-label" for="e-rareza">Rareza (1.0 – 10.0)</label>
+                <input id="e-rareza" type="number" step="0.1" min="1" max="10" name="rareza"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="1.0 - 10.0" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="field-label" for="e-subido">Subido</label>
+                <select id="e-subido" name="subido" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+                  <option value="">No / Pendiente</option>
+                  <option value="stories">📸 Stories</option>
+                  <option value="post">🖼️ Post</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="e-edLimitada">Ed. Limitada</label>
+                <input id="e-edLimitada" type="text" name="edicion_limitada"
+                  class="input-field w-full rounded-lg px-3 py-2.5 text-sm" placeholder="Ej: Edition 25 Years..."
+                  autocomplete="off" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="e-spotter">Spotter</label>
+              <select id="e-spotter" name="spotter" class="input-field w-full rounded-lg px-3 py-2.5 text-sm">
+                <option value="Afrenchcarspotter">🇫🇷 Afrenchcarspotter</option>
+                <option value="Lonkyon">🎯 Lonkyon</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-4 py-1">
+              <label class="checkbox-label">
+                <input type="checkbox" name="dudas_o_falso" id="e-dudas" class="checkbox-field" />
+                <span class="field-label mb-0">❓ Dudas o Falso</span>
+              </label>
+            </div>
+            <div>
+              <label class="field-label" for="e-comentario">Comentario</label>
+              <textarea id="e-comentario" name="comentario" rows="3"
+                class="input-field w-full rounded-lg px-3 py-2.5 text-sm resize-none mt-1"></textarea>
+            </div>
+            <div class="flex items-center justify-between pt-2 gap-2">
+              <button type="button" onclick="deleteCurrentSpot()"
+                class="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 text-xs px-3 py-2 rounded-lg border border-rose-500/20 transition-all font-medium flex items-center gap-1.5"
+                title="Eliminar este spot">🗑️ Eliminar</button>
+              <div class="flex gap-2">
+                <button type="button" onclick="closeEditModal()"
+                  class="btn-ghost px-4 py-2.5 rounded-xl font-semibold text-sm">Cancelar</button>
+                <button type="submit" id="editSubmitBtn"
+                  class="btn-primary px-5 py-2.5 rounded-xl font-black text-sm">💾
+                  Guardar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] toast-base">
+      <div
+        class="glass-card rounded-2xl px-5 py-3 text-sm font-semibold shadow-2xl flex items-center gap-2.5 border border-white/10">
+        <span id="toastIcon" class="text-lg"></span>
+        <span id="toastMessage" class="text-slate-100"></span>
+      </div>
+    </div>
+
+  </div> <!-- 👈 Fin de app-container -->
+
+
+  <!-- PANTALLA DE BLOQUEO (Única, limpia y fuera de app-container) -->
+  <div id="login-gate"
+    class="fixed inset-0 z-[200] flex flex-col items-center justify-center p-4 bg-slate-950 text-white"
+    style="display: flex;">
+    <div class="glass-card p-6 rounded-2xl w-full max-w-sm border border-white/10 text-center shadow-2xl">
+      <h2 class="text-xl font-bold mb-2">🔒 Carspotting</h2>
+      <p class="text-slate-400 text-sm mb-6">Introduce la contraseña para acceder</p>
+
+      <form id="gate-form" class="flex flex-col gap-3">
+        <input type="password" id="gate-password" placeholder="Contraseña"
+          class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-red-500 text-center text-lg"
+          required />
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 font-bold transition-all text-white shadow-lg shadow-red-600/30">
+          Entrar
+        </button>
+      </form>
+
+      <p id="gate-error" class="text-red-400 text-sm mt-4 font-medium hidden">Contraseña incorrecta</p>
+    </div>
+  </div>
+
+  <script src="app.js?v=2.6"></script>
+</body>
+
+</html>
