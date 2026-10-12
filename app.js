@@ -419,14 +419,14 @@ function verifyPlate(event) {
           <span class="text-2xl">⚠️</span>
           <div>
             <h3 class="text-base font-bold text-amber-400">¡Vehículo ya registrado!</h3>
-            <p class="text-xs text-slate-300">Se han encontrado ${matches.length} coincidencia(s) para <strong class="font-mono">${escHtml(query)}</strong>:</p>
+            <p class="text-xs text-slate-300">Se ha encontrado ${matches.length} coincidencia para la matrícula <strong class="font-mono">${escHtml(query)}</strong>:</p>
           </div>
         </div>
         <div class="space-y-2 mt-3">
           ${matches.map(spot => `
             <div class="bg-slate-900/80 rounded-xl p-3 border border-white/10 text-xs space-y-1">
               <div class="flex justify-between items-center">
-                <span class="font-bold text-white text-sm">${escHtml(spot.marca)}${escHtml(spot.modelo)}</span>
+                <span class="font-bold text-white text-sm">${escHtml(spot.marca)} ${escHtml(spot.modelo)} ${escHtml(spot.version)} ${escHtml(spot.generacion)}</span>
                 <span class="font-mono text-slate-400">#${spot.id}</span>
               </div>
               <div class="text-slate-300 grid grid-cols-2 gap-1 pt-1">
