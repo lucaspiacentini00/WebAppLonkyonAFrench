@@ -599,6 +599,8 @@ kbd {
 }
 
 #spotsTable th:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-  /* Un fondito blanco muy sutil */
+  background-color: rgba(239, 68, 68, 0.15);
+  /* Fondo rojizo translúcido */
+  color: #f87171;
+  /* Texto en rojo brillante para que resalte al instante */
 }
