@@ -72,22 +72,34 @@ function checkAccess() {
   }
 }
 
+// Función auxiliar para calcular el hash SHA-256
+async function hashPassword(string) {
+  const msgBuffer = new TextEncoder().encode(string);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 function setupGateListeners() {
   const gateForm = document.getElementById('gate-form');
   const gatePassword = document.getElementById('gate-password');
   const gateError = document.getElementById('gate-error');
 
   if (gateForm) {
-    gateForm.addEventListener('submit', (e) => {
-      // ⚠️ Detiene la recarga de la página
+    gateForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      if (gatePassword && gatePassword.value === 'antoniolucasprime') {
+      const inputPassword = gatePassword ? gatePassword.value : '';
+      const hashedInput = await hashPassword(inputPassword);
+
+      // Pega aquí los 64 caracteres completos de tu hash SHA-256
+      const TARGET_HASH = '0495538f5570a6757ae424534ab37b78d612c919cad65f1ec115ac856da89c69';
+
+      if (hashedInput === TARGET_HASH) {
         localStorage.setItem('app_unlocked', 'true');
         if (gateError) gateError.classList.add('hidden');
         checkAccess();
 
-        // Cargar los spots si la función existe
         if (typeof fetchSpots === 'function') fetchSpots();
       } else {
         if (gateError) gateError.classList.remove('hidden');
@@ -97,7 +109,7 @@ function setupGateListeners() {
   }
 }
 
-// 🚀 Ejecutar directamente (sin esperar a DOMContentLoaded porque el script ya está al final del body)
+// 🚀 Ejecutar directamente
 setupGateListeners();
 if (checkAccess()) {
   if (typeof fetchSpots === 'function') fetchSpots();
