@@ -124,6 +124,46 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================
+// TABLE SORTING (NUEVO)  <--- AQUÍ
+// ============================================================
+
+let tableSortState = {
+  column: null,
+  ascending: true
+};
+
+/** Ordenar la tabla de spots por una columna concreta */
+function sortTableBy(columnKey) {
+  if (tableSortState.column === columnKey) {
+    tableSortState.ascending = !tableSortState.ascending;
+  } else {
+    tableSortState.column = columnKey;
+    tableSortState.ascending = true;
+  }
+
+  filteredSpots.sort((a, b) => {
+    let valA = a[columnKey];
+    let valB = b[columnKey];
+
+    if (valA === null || valA === undefined) valA = '';
+    if (valB === null || valB === undefined) valB = '';
+
+    if (typeof valA === 'number' && typeof valB === 'number') {
+      return tableSortState.ascending ? valA - valB : valB - valA;
+    }
+
+    const strA = String(valA).toLowerCase();
+    const strB = String(valB).toLowerCase();
+
+    if (strA < strB) return tableSortState.ascending ? -1 : 1;
+    if (strA > strB) return tableSortState.ascending ? 1 : -1;
+    return 0;
+  });
+
+  renderTable(filteredSpots);
+}
+
+// ============================================================
 // PROFILE MANAGEMENT
 // ============================================================
 

@@ -199,24 +199,34 @@
                 <table class="w-full text-sm" id="spotsTable">
                   <thead>
                     <tr class="border-b border-white/10 bg-white/[0.03]">
-                      <th class="th-cell">ID</th>
-                      <th class="th-cell">Marca</th>
-                      <th class="th-cell">Modelo</th>
-                      <th class="th-cell">Versión</th>
-                      <th class="th-cell">Generación</th>
-                      <th class="th-cell">Ed. Limitada</th>
-                      <th class="th-cell">Motor</th>
-                      <th class="th-cell">Color</th>
-                      <th class="th-cell">Ubicación</th>
-                      <th class="th-cell">Parking</th>
-                      <th class="th-cell">Matrícula</th>
-                      <th class="th-cell">Fecha</th>
-                      <th class="th-cell">Rareza</th>
-                      <th class="th-cell">Subido</th>
-                      <th class="th-cell">Comentario</th>
-                      <th class="th-cell">Dudas</th>
-                      <th class="th-cell">Momento Subido</th>
-                      <th class="th-cell">Spotter</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('id')">ID ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('marca')">Marca ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('modelo')">Modelo ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('version')">Versión ⇅
+                      </th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('generacion')">Generación
+                        ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('edicion_limitada')">Ed.
+                        Limitada ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('motor')">Motor ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('color')">Color ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('donde')">Ubicación ⇅
+                      </th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('parking')">Parking ⇅
+                      </th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('matricula')">Matrícula ⇅
+                      </th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('fecha')">Fecha ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('rareza')">Rareza ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('subido')">Subido ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('comentario')">Comentario
+                        ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('dudas_o_falso')">Dudas ⇅
+                      </th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('created_at')">Momento
+                        Subido ⇅</th>
+                      <th class="th-cell cursor-pointer hover:text-white" onclick="sortTableBy('spotter')">Spotter ⇅
+                      </th>
                       <th class="th-cell text-center">Acción</th>
                     </tr>
                   </thead>
