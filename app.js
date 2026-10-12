@@ -227,6 +227,8 @@ function switchTab(tabName) {
     document.getElementById('spotterInput').value = activeProfile || '';
     document.getElementById('spotterLabel').textContent = activeProfile || '';
     hideAlert('newSpotAlert');
+  } else if (tabName === 'verify') { //Aquí añadí lo de verificar solo matrículas.
+    docum.getElementById('verify-input').focus();
   } else if (tabName === 'chat') {
     loadChatMessages();
     setTimeout(scrollChatToBottom, 50);
@@ -381,6 +383,65 @@ function resetFilters() {
   document.getElementById('filterSubido').value = '';
   filteredSpots = [...allSpots];
   renderTable(filteredSpots);
+}
+
+// ============================================================
+// VERIFICAR MATRÍCULA
+// ============================================================
+
+/** Verificar si una matrícula ya existe en allSpots */
+function verifyPlate(event) {
+  event.preventDefault();
+  const inputEl = document.getElementById('verify-input');
+  const query = (inputEl.value || '').trim().toUpperCase();
+  const resultContainer = document.getElementById('verifyResult');
+
+  if (!query) return;
+
+  resultContainer.classList.remove('hidden');
+
+  // Buscamos coincidencias exactas o parciales en la matrícula dentro de allSpots
+  const matches = allSpots.filter(s => s.matricula && s.matricula.toUpperCase().includes(query));
+
+  if (matches.length === 0) {
+    resultContainer.innerHTML = `
+      <div class="glass-card rounded-2xl p-6 text-center border border-emerald-500/30 bg-emerald-500/5">
+        <div class="text-4xl mb-2">✨</div>
+        <h3 class="text-base font-bold text-emerald-400">¡Matrícula nueva!</h3>
+        <p class="text-xs text-slate-300 mt-1">No hay ningún registro con la matrícula <strong class="font-mono">${escHtml(query)}</strong>.</p>
+        <p class="text-xs text-slate-500 mt-2">Puedes registrarla tranquilamente en la pestaña de Nuevo Spot.</p>
+      </div>
+    `;
+  } else {
+    resultContainer.innerHTML = `
+      <div class="glass-card rounded-2xl p-5 border border-amber-500/30 bg-amber-500/5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-2xl">⚠️</span>
+          <div>
+            <h3 class="text-base font-bold text-amber-400">¡Vehículo ya registrado!</h3>
+            <p class="text-xs text-slate-300">Se han encontrado ${matches.length} coincidencia(s) para <strong class="font-mono">${escHtml(query)}</strong>:</p>
+          </div>
+        </div>
+        <div class="space-y-2 mt-3">
+          ${matches.map(spot => `
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-white/10 text-xs space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-white text-sm">${escHtml(spot.marca)}${escHtml(spot.modelo)}</span>
+                <span class="font-mono text-slate-400">#${spot.id}</span>
+              </div>
+              <div class="text-slate-300 grid grid-cols-2 gap-1 pt-1">
+                <div>📅 Fecha: <span class="text-white">${formatDate(spot.fecha)}</span></div>
+                <div>📍 Dónde: <span class="text-white">${escHtml(spot.donde || '—')}</span></div>
+                <div>👤 Spotter: <span class="text-white">${escHtml(spot.spotter || '—')}</span></div>
+                <div>🎨 Color: <span class="text-white">${escHtml(spot.color || '—')}</span></div>
+              </div>
+              ${spot.comentario ? `<div class="text-slate-400 italic pt-1 border-t border-white/5 mt-1">"${escHtml(spot.comentario)}"</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
 }
 
 // ============================================================
@@ -578,7 +639,7 @@ async function submitNewSpot(event) {
         showAlert('newSpotAlert',
           `⚠️ <strong>¡Duplicado detectado!</strong><br>
            La matrícula <strong class="font-mono tracking-widest">${escHtml(matricula || '')}</strong>
-           ya está registrada en la base de datos. Este coche ya fue spotado anteriormente.`,
+           ya está registrada en la base de datos. Este coche ya fue spoteado anteriormente.`,
           'warning');
       } else {
         throw error;

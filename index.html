@@ -126,6 +126,10 @@
             class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
             ➕ Nuevo
           </button>
+          <button onclick="switchTab('verify')" id="tab-verify"
+            class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
+            🔍 Matrícula
+          </button>
           <button onclick="switchTab('chat')" id="tab-chat"
             class="tab-btn flex-1 min-w-[70px] py-3 text-xs sm:text-sm font-semibold">
             💬 Chat
@@ -233,7 +237,44 @@
             <p id="tableFooter" class="text-center text-xs text-slate-600 mt-3 font-medium"></p>
           </div>
         </div>
+        <!-- TAB: VERIFICAR MATRÍCULA -->
+        <div id="view-verify" class="tab-view hidden max-w-xl mx-auto">
+          <div class="glass-card rounded-2xl p-4 mb-4 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-600/20 flex items-center justify-center text-lg flex-shrink-0 text-blue-400">
+              🔍
+            </div>
+            <div>
+              <h2 class="font-bold text-white text-sm">Verificar Matrícula</h2>
+              <p class="text-xs text-slate-500">Checkea al instante si un coche ya está registrado en la base de
+                datos...
+              </p>
+            </div>
+          </div>
 
+          <!-- Formulario de búsqueda rápida -->
+          <div class="glass-card rounded-2xl p-5 mb-4">
+            <form onsubmit="verifyPlate(event)" class="space-y-3">
+              <div>
+                <label class="field-label" for="verify-input">Introducir Matrícula</label>
+                <div class="flex gap-2 mt-1">
+                  <input id="verify-input" type="text"
+                    class="input-field flex-1 rounded-xl px-4 py-3 text-base font-mono tracking-widest uppercase"
+                    placeholder="Ej: 8551MPK" oninput="this.value = this.value.toUpperCase()" autocomplete="off"
+                    required />
+                  <button type="submit" class="btn-primary px-6 rounded-xl font-bold text-sm">
+                    Buscar
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Resultados de la verificación -->
+          <div id="verifyResult" class="hidden space-y-3">
+            <!-- Se rellenará dinámicamente desde JavaScript -->
+          </div>
+        </div>
         <!-- TAB 2: NUEVO SPOT -->
         <div id="view-new" class="tab-view hidden max-w-2xl mx-auto">
           <div class="glass-card rounded-2xl p-4 mb-4 flex items-center gap-3">
