@@ -597,10 +597,3 @@ kbd {
   user-select: none;
   /* Evita que se seleccione el texto por accidente al hacer doble clic */
 }
-
-#spotsTable th:hover {
-  background-color: rgba(239, 68, 68, 0.15);
-  /* Fondo rojizo translúcido */
-  color: #f87171;
-  /* Texto en rojo brillante para que resalte al instante */
-}
