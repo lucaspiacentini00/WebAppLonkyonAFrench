@@ -15,7 +15,7 @@ const TABLE = 'carspotting';
 if ('caches' in window) {
   caches.keys().then(names => {
     names.forEach(name => {
-      if (name !== 'carspotting-v6') caches.delete(name);
+      if (name !== 'carspotting-v7') caches.delete(name);
     });
   });
 }
