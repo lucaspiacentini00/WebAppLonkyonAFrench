@@ -426,7 +426,9 @@ function verifyPlate(event) {
           ${matches.map(spot => `
             <div class="bg-slate-900/80 rounded-xl p-3 border border-white/10 text-xs space-y-1">
               <div class="flex justify-between items-center">
-                <span class="font-bold text-white text-sm">${escHtml(spot.marca)} ${escHtml(spot.modelo)} ${escHtml(spot.version)} ${escHtml(spot.generacion)}</span>
+                <span class="font-bold text-white text-sm">
+  {[spot.marca, spot.modelo, spot.version, spot.generacion].filter(Boolean).map(escHtml).join(' ')}
+</span>
                 <span class="font-mono text-slate-400">#${spot.id}</span>
               </div>
               <div class="text-slate-300 grid grid-cols-2 gap-1 pt-1">
