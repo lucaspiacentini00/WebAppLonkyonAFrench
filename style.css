@@ -381,6 +381,29 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: #ffffff;
 }
 
+/* ── Google search button (ficha técnica) ── */
+.google-search-btn {
+  opacity: 0.85;
+  transition: all 0.15s;
+  background: #0d1f35;
+  border: 1px solid #1e4068;
+  color: #7dd3fc;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.google-search-btn:hover {
+  opacity: 1;
+  background: #0e2a4a;
+  border-color: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+  transform: scale(1.08);
+}
+
 /* ── Matricula plate style ── */
 .plate-text {
   font-family: 'JetBrains Mono', monospace;

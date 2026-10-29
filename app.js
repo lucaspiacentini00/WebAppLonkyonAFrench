@@ -228,7 +228,7 @@ function switchTab(tabName) {
     document.getElementById('spotterLabel').textContent = activeProfile || '';
     hideAlert('newSpotAlert');
   } else if (tabName === 'verify') { //Aquí añadí lo de verificar solo matrículas.
-    docum.getElementById('verify-input').focus();
+    document.getElementById('verify-input').focus();
   } else if (tabName === 'chat') {
     loadChatMessages();
     setTimeout(scrollChatToBottom, 50);
@@ -322,8 +322,9 @@ function renderTable(data) {
       <td>${formatDudasBadge(spot.dudas_o_falso)}</td>
       <td class="text-slate-300 font-mono text-xs">${formatTimestamp(spot.created_at)}</td>
       <td><span class="${getSpotterBadgeClass(spot.spotter)}">${escHtml(spot.spotter || '—')}</span></td>
-      <td class="text-center">
+      <td class="text-center whitespace-nowrap">
         <button class="edit-btn" onclick="openEditModal(${spot.id}); event.stopPropagation();" title="Editar spot">✏️ Editar</button>
+        <button class="google-search-btn" onclick="openGoogleSearch(${spot.id}); event.stopPropagation();" title="Buscar ficha técnica en Google">🔍</button>
       </td>
     `;
     tr.addEventListener('click', () => openEditModal(spot.id));
@@ -393,15 +394,20 @@ function resetFilters() {
 function verifyPlate(event) {
   event.preventDefault();
   const inputEl = document.getElementById('verify-input');
-  const query = (inputEl.value || '').trim().toUpperCase();
+  // Normalización: elimina espacios y convierte a mayúsculas
+  const query = normalizeMatricula(inputEl.value);
+  // Actualizar el input con el valor normalizado
+  inputEl.value = query;
   const resultContainer = document.getElementById('verifyResult');
 
   if (!query) return;
 
   resultContainer.classList.remove('hidden');
 
-  // Buscamos coincidencias exactas o parciales en la matrícula dentro de allSpots
-  const matches = allSpots.filter(s => s.matricula && s.matricula.toUpperCase().includes(query));
+  // Buscamos coincidencias normalizando también las matrículas almacenadas
+  const matches = allSpots.filter(s =>
+    s.matricula && normalizeMatricula(s.matricula).includes(query)
+  );
 
   if (matches.length === 0) {
     resultContainer.innerHTML = `
@@ -438,6 +444,13 @@ function verifyPlate(event) {
                 <div>🎨 Color: <span class="text-white">${escHtml(spot.color || '—')}</span></div>
               </div>
               ${spot.comentario ? `<div class="text-slate-400 italic pt-1 border-t border-white/5 mt-1">"${escHtml(spot.comentario)}"</div>` : ''}
+              <div class="pt-2 border-t border-white/5 mt-1 text-right">
+                <button
+                  onclick="openGoogleSearch(${spot.id})"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors cursor-pointer"
+                  title="Buscar ficha técnica en Google"
+                >🔍 Ficha técnica</button>
+              </div>
             </div>
           `).join('')}
         </div>
@@ -504,6 +517,10 @@ async function submitEdit(event) {
   const rarezaRaw = fd.get('rareza');
   const rarezaVal = rarezaRaw && !isNaN(parseFloat(rarezaRaw)) ? parseFloat(rarezaRaw) : null;
 
+  // Normalizar matrícula: elimina espacios y mayúsculas antes de guardar
+  const matriculaRaw = fd.get('matricula');
+  const matriculaNorm = matriculaRaw ? normalizeMatricula(matriculaRaw) : null;
+
   const payload = {
     marca: nullify(fd.get('marca')),
     modelo: nullify(fd.get('modelo')),
@@ -513,7 +530,7 @@ async function submitEdit(event) {
     parking: nullify(fd.get('parking')),
     color: nullify(fd.get('color')),
     motor: nullify(fd.get('motor')),
-    matricula: nullify(fd.get('matricula')),
+    matricula: nullify(matriculaNorm),
     fecha: nullify(fd.get('fecha')),
     rareza: rarezaVal,
     edicion_limitada: nullify(fd.get('edicion_limitada')),
@@ -609,7 +626,10 @@ async function submitNewSpot(event) {
   const fd = new FormData(form);
   const rarezaRaw = fd.get('rareza');
   const rarezaVal = rarezaRaw && !isNaN(parseFloat(rarezaRaw)) ? parseFloat(rarezaRaw) : null;
-  const matricula = nullify(fd.get('matricula'));
+
+  // Normalizar matrícula: elimina espacios y convierte a mayúsculas
+  const matriculaRaw = fd.get('matricula');
+  const matricula = matriculaRaw ? nullify(normalizeMatricula(matriculaRaw)) : null;
 
   const payload = {
     marca,
@@ -1129,6 +1149,38 @@ function formatChatTimestamp(ts) {
 // ============================================================
 // UTILITIES
 // ============================================================
+
+/**
+ * Normalize a license plate: remove all whitespace and convert to uppercase.
+ * Ensures "3984 MMV" and "3984MMV" are treated as the same plate.
+ * @param {string} val - Raw plate input from the user.
+ * @returns {string} Normalized plate string (e.g. "3984MMV").
+ */
+function normalizeMatricula(val) {
+  if (!val) return '';
+  return String(val).replace(/\s+/g, '').toUpperCase();
+}
+
+/**
+ * Open a Google search for a spot's ficha técnica in a new tab.
+ * Query format: "[marca] [modelo] [version] [generacion] ficha técnica"
+ * @param {number} spotId - The spot's ID to look up in allSpots.
+ */
+function openGoogleSearch(spotId) {
+  const spot = allSpots.find(s => s.id === spotId);
+  if (!spot) return;
+
+  const parts = [
+    spot.marca,
+    spot.modelo,
+    spot.version,
+    spot.generacion,
+    'ficha técnica'
+  ].filter(Boolean);
+
+  const query = encodeURIComponent(parts.join(' '));
+  window.open(`https://www.google.com/search?q=${query}`, '_blank', 'noopener,noreferrer');
+}
 
 /** Convert an empty string to null (for nullable DB fields). */
 function nullify(val) {
