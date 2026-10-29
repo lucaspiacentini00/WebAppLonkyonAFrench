@@ -9,7 +9,7 @@ Una webapp / PWA ligera para el registro, verificación y consulta de avistamien
 ## Características
 - **Selector de perfil** — guardado en `localStorage`
 - **📋 Table Editor** — datos en tiempo real desde Supabase, búsqueda en vivo, filtros por spotter/rareza/estado
-- **🔍 Verificación & Búsqueda Rápida** — consulta de datos/matrículas e integración directa con Google para fichas técnicas (`"ficha técnica"` añadido automáticamente)
+- **🔍 Verificación & Búsqueda Rápida** — consulta de matrículas/vehículos ya registrados (muestra fecha, spotter, ubicación, color y **matrícula**) e integración directa con Google para fichas técnicas (`"ficha técnica"` añadido automáticamente)
 - **➕ Nuevo Spot** — formulario completo, detección de matrícula duplicada (error `23505`)
 - **💻 SQL Console** — queries libres vía RPC `execute_sql_query`, resultados renderizados como tabla
 
@@ -21,11 +21,11 @@ Una webapp / PWA ligera para el registro, verificación y consulta de avistamien
 ## Arrancar en local
 
 ```bash
-# Opción 1 – npx serve (sin instalación)
-npx serve .
+# Opción rápida con el script del package.json (Puerto 3333)
+npm start
 
-# Opción 2 – live-server
-npx live-server --port=3000
+# Opción 2 – npx serve
+npx serve . -p 3333
 
 # Opción 3 – Python
-python -m http.server 3000
+python -m http.server 3333
