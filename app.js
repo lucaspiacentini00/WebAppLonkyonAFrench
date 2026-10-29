@@ -444,10 +444,16 @@ function verifyPlate(event) {
                 <div>🎨 Color: <span class="text-white">${escHtml(spot.color || '—')}</span></div>
               </div>
               ${spot.comentario ? `<div class="text-slate-400 italic pt-1 border-t border-white/5 mt-1">"${escHtml(spot.comentario)}"</div>` : ''}
-              <div class="pt-2 border-t border-white/5 mt-1 text-right">
+              <div class="pt-2 border-t border-white/5 mt-1 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="text-slate-400">📝 Matrícula:</span>
+                  <span class="font-mono font-semibold text-yellow-400 bg-yellow-400/10 px-1.5 py-0.5 rounded border border-yellow-400/20 whitespace-nowrap">
+                    ${escHtml(spot.matricula || '—')}
+                  </span>
+                </div>
                 <button
                   onclick="openGoogleSearch(${spot.id})"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors cursor-pointer shrink-0"
                   title="Buscar ficha técnica en Google"
                 >🔍 Ficha técnica</button>
               </div>

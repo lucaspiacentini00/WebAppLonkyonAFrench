@@ -1,0 +1,21 @@
+{
+  "name": "carspotting-pwa",
+  "version": "1.0.0",
+  "description": "Una webapp / PWA ligera para el registro y consulta de avistamientos de vehículos.",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx live-server --port=3333",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PetrolHeart/WebAppLonkyonAFrench.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/PetrolHeart/WebAppLonkyonAFrench/issues"
+  },
+  "homepage": "https://github.com/PetrolHeart/WebAppLonkyonAFrench#readme"
+}
