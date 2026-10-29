@@ -460,6 +460,41 @@ function verifyPlate(event) {
 }
 
 // ============================================================
+// BÚSQUEDA RÁPIDA EN GOOGLE
+// ============================================================
+
+/**
+ * Configura el escuchador del formulario de búsqueda rápida en Google.
+ * Captura la consulta, añade la coletilla "ficha técnica", la codifica
+ * y abre los resultados en una nueva pestaña.
+ */
+function initQuickSearch() {
+  const form = document.getElementById('quick-search-form');
+  const input = document.getElementById('quick-search-input');
+
+  if (!form || !input) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const rawQuery = input.value.trim();
+    if (!rawQuery) return;
+
+    // Añade automáticamente "ficha técnica" (evitando duplicar si ya la incluye)
+    const finalQuery = /ficha t[eé]cnica$/i.test(rawQuery)
+      ? rawQuery
+      : `${rawQuery} ficha técnica`;
+
+    const encodedQuery = encodeURIComponent(finalQuery);
+    window.open(`https://www.google.com/search?q=${encodedQuery}`, '_blank', 'noopener,noreferrer');
+
+    // Restablecer el campo tras la ejecución
+    input.value = '';
+    input.blur();
+  });
+}
+
+// ============================================================
 // EDIT MODAL
 // ============================================================
 
@@ -1379,4 +1414,7 @@ document.addEventListener('DOMContentLoaded', () => {
       executeSQL();
     }
   });
+
+  // Inicializar búsqueda rápida en Google
+  initQuickSearch();
 });
